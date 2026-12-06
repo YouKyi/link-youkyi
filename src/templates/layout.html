@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{LANG}}" class="dark">
+<html lang="{{LANG}}" data-theme="sombre">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,8 @@
     <meta name="twitter:description" content="{{DESCRIPTION}}">
     <meta name="twitter:image" content="{{OG_IMAGE_ABS}}">
 
-    <link rel="icon" href="/assets/vendor/youkyi-brand/assets/logo/favicon-32.png" type="image/png">
+    <link rel="icon" href="/assets/vendor/youkyi-brand/logo/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/vendor/youkyi-brand/logo/favicon-32.png" type="image/png" sizes="32x32">
 {{POSTER_PRELOAD}}    <link rel="stylesheet" href="/assets/tailwind.css">
 </head>
 <body class="profile-page">
@@ -77,13 +78,13 @@
                 "    ██    ██████  ██████  ██  ██   ██     ██████",
                 ""
             ].join("\n");
-            var ink = "color:#f2f0ec;";
+            var ink = "color:#EDEAE4;";
             var fr = (navigator.language || '').toLowerCase().indexOf('fr') === 0;
-            var tagline = fr ? "Administrateur système, réseaux & Cloud" : "Sysadmin · networks & Cloud";
+            var tagline = fr ? "Administrateur systèmes, réseaux & cyber" : "Sysadmin · networks & cyber";
             var invite = fr ? "Tu fouilles dans la console ? J'aime les curieux. Écris-moi : " : "Poking around the console? I like the curious ones. Drop me a line: ";
             console.log("%c" + art, ink + " font-family:monospace; font-size:12px; line-height:1.05;");
             console.log("%c" + tagline, ink + " font-weight:bold; font-size:13px;");
-            console.log("%c" + invite + "%ceaster-egg@youkyi.net", ink + " font-size:13px;", "color:#ff8f5c; text-decoration:underline;");
+            console.log("%c" + invite + "%ceaster-egg@youkyi.net", ink + " font-size:13px;", "color:#7F92FF; text-decoration:underline;");
         })();
     </script>
 </body>
