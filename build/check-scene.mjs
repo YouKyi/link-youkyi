@@ -40,7 +40,7 @@ for (let v = 0; v < 8; v++) {
   }
 }
 const slots = tunnelSlots(), period = RACK.rows * RACK.spacing;
-assert.equal(RACK.rows % 16, 0, 'Le cycle des rampes orange doit se raccorder au retour du travelling');
+assert.equal(RACK.rows % 16, 0, 'Le cycle des rampes bleues doit se raccorder au retour du travelling');
 assert.equal(slots.length, RACK.rows * 4);
 for (const a of slots.filter(s => s.p === 0)) {
   const b = slots.find(s => s.p === 1 && s.side === a.side && s.r === a.r);

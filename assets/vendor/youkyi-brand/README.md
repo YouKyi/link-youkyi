@@ -1,9 +1,13 @@
-# youkyi · identité officielle
+# youkyi · identité 4
 
-Copie locale de `youkyi-brand` v2.1.1 : design system 2.0.2, logos scellés de `brand/`, polices WOFF2 et trois pictogrammes Lucide. Les fichiers source restent intacts ; les adaptations de mise en page sont dans `src/input.css`.
+Copie partielle de `youkyi-brand` (commit `e0c6a05`, design system 4.2.0). Les fichiers sont recopiés tels quels ; les adaptations vivent dans `src/input.css` et `build/generate.mjs`.
 
-À la demande d'Alexandre, les styles locaux restaurent la police système d'origine de `link` (pile sans-serif par défaut de Tailwind), ainsi que le chevron « › » des cartes standard.
+| Fichier | Source dans youkyi-brand |
+|---|---|
+| `tokens.css` | `tokens/tokens.css` |
+| `fonts/*.woff2`, `fonts/OFL-*.txt` | `design-system/project/fonts/`, licences de `assets/polices/` |
+| `logo/logo-y-bleu-sombre.svg` | `assets/logo/` : Y bleu clair, nom en blanc, pour fond sombre |
+| `logo/favicon.svg`, `logo/favicon-32.png`, `logo/avatar-sombre-800.png` | `assets/logo/` |
+| `icones/e-mail.svg` | `design-system/televersement/Icones/` (Lucide, licence ISC) ; le générateur remplace l'encre fixe par `currentColor` |
 
-Entrée CSS : `styles.css`, importée par `src/input.css` et regroupée au build pour éviter la cascade de requêtes CSS. `postcss.config.cjs` conserve les URL locales des fontes, sans modifier les fichiers du kit. Les liens utilisent les classes glassmorph de `src/input.css`, pas les composants mats du kit. Les logos des réseaux sociaux restent ceux de `data/networks.mjs`, avec leurs couleurs.
-
-Alexandre a explicitement demandé de garder le glassmorphism et d'ajouter un peu d'orange dans les accents et le décor 3D, après avoir rejeté les surfaces mates et le bouton orange plein. Cette décision s'applique aux deux pages : verre, transparence et reflets conservés ; orange limité au contact, au focus et à quelques rampes lumineuses. Les logos scellés sont conservés.
+Page en thème sombre seul (`data-theme="sombre"`). Exceptions décidées par Alexandre, hors de la charte : le fond 3D animé (recoloré en bleu, sans orange) et les cartes de liens en verre.
