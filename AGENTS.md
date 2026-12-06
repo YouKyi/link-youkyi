@@ -19,8 +19,7 @@ src/templates/
   error.html            Page 404 (classes .error-*, pas d'inline -> CSP stricte)
 src/input.css           Adaptations des composants officiels : .profile-*, .link-card(-featured),
                         .link-icon, .avatar, .scene-* (fond), .error-*
-postcss.config.cjs       Regroupe le kit CSS et conserve les URL locales de ses fontes
-tailwind.config.js      Content -> apps/ + templates + data
+postcss.config.cjs       postcss-import (kit) -> URL locales des fontes -> Tailwind v4 (minifié)
 build/generate.mjs      Générateur (ESM, zéro dépendance), importe SCENE_DEFAULTS
 assets/                 Avatars versionnés + poster-<variant>.webp (optionnels) + vendor/ (Three.js
                         auto-hébergé + moteur du fond : datacenter.js, dc-layout.mjs, dc-racks.js, dc-textures.js, dc-panel.js)
@@ -65,7 +64,7 @@ Pour chaque variante (`['link','pro']`) :
 
 ## Build
 
-`apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind scanne `apps/**/*.html` (générés AVANT la compilation), donc l'ordre du build importe.
+`apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind v4 scanne `apps/**/*.html` via `@source` dans `src/input.css` (apps/ est gitignoré, donc invisible à la détection automatique) ; ces pages sont générées AVANT la compilation, donc l'ordre du build importe. Garder `postcss-import` : Tailwind v4 n'inline pas les `@import url(...)` du kit.
 
 ```bash
 npm install

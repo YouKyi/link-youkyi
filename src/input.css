@@ -1,8 +1,11 @@
 @import '../assets/vendor/youkyi-brand/styles.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+/* apps/ est gitignoré : la détection automatique de Tailwind v4 l'ignorerait. */
+@source '../apps/**/*.html';
+@source '../src/templates/**/*.html';
+@source '../data/**/*.mjs';
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Logo et orange officiels ; police d'origine et glassmorphism demandés par Alexandre.
    Les composants mats du kit ne remplacent pas les cartes transparentes de cette page. */
