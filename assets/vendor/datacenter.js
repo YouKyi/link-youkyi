@@ -90,7 +90,7 @@ function init() {
 
   scene.add(new THREE.HemisphereLight(0xc4ccda, 0x24212b, 1.5));
   const key = new THREE.DirectionalLight(0xe6e9ef, 1.8); key.position.set(2, 5, 3); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xe3a282, 0.55); fill.position.set(-3, 2, -4); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0xb8c4e8, 0.55); fill.position.set(-3, 2, -4); scene.add(fill);
   // Environnement de studio construit localement : reflets larges sur le métal graphite.
   const env = new THREE.Scene();
   const room = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 16), new THREE.MeshBasicMaterial({ color: 0x41434a, side: THREE.BackSide })); env.add(room);
@@ -123,10 +123,10 @@ function init() {
   instanced(new THREE.BoxGeometry(0.077,0.028,1.86),lampHousing,lampPos.map(([x,y,z])=>[x,y+0.021,z]));
   const mirrorLampMat = new THREE.MeshBasicMaterial({ color: 0x4a5568 });
   const mirrorLamps = instanced(new THREE.BoxGeometry(0.075,0.014,1.82),mirrorLampMat,lampPos.map(([x,y,z])=>[x,-y,z]));
-  // Une paire de rampes orange sur quatre ; même cycle dans les deux sections.
-  const orange = new THREE.Color('#ff6a2e'), white = new THREE.Color(1,1,1);
+  // Une paire de rampes au bleu de la marque (yk-action) sur quatre ; même cycle dans les deux sections.
+  const blue = new THREE.Color('#2440D8'), white = new THREE.Color(1,1,1);
   lampPos.forEach((_,i) => {
-    const tint = Math.floor(i/2)%4===1 ? orange : white;
+    const tint = Math.floor(i/2)%4===1 ? blue : white;
     lamps.setColorAt(i,tint); mirrorLamps.setColorAt(i,tint);
   });
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(8,length), new THREE.MeshStandardMaterial({ color: 0x27303d, roughness: 0.88 }));

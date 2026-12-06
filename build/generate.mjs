@@ -19,11 +19,13 @@ const copyCssOnly = process.argv.includes('--copy-css');
 
 const layoutTpl = readFileSync(join(root, 'src/templates/layout.html'), 'utf8');
 const errorTpl = readFileSync(join(root, 'src/templates/error.html'), 'utf8');
-const brandDir = join(root, 'assets/vendor/youkyi-brand/assets');
-const brandLogo = readFileSync(join(brandDir, 'logo/lockup-b-horizontal.svg'), 'utf8');
-const brandWordmark = readFileSync(join(brandDir, 'logo/wordmark.svg'), 'utf8');
-const mailIcon = readFileSync(join(brandDir, 'icons-lucide/mail.svg'), 'utf8');
-const backIcon = readFileSync(join(brandDir, 'icons-lucide/arrow-left.svg'), 'utf8');
+const brandDir = join(root, 'assets/vendor/youkyi-brand');
+// Logo complet pour fond sombre (Y bleu clair, nom blanc), sur les deux pages.
+const brandLogo = readFileSync(join(brandDir, 'logo/logo-y-bleu-sombre.svg'), 'utf8');
+// L'icône du kit a une encre fixe : la charte demande de reprendre ses tracés en currentColor.
+const mailIcon = readFileSync(join(brandDir, 'icones/e-mail.svg'), 'utf8')
+  .replace('stroke="#1A1816"', 'stroke="currentColor"')
+  .replace(/<title>[^<]*<\/title>/, '');
 
 const escapeHtml = (s) =>
   String(s)
@@ -89,8 +91,7 @@ function buildMap(cfg, name) {
       ? `<h1 class="profile-logo" aria-label="${escapeHtml(cfg.name)}"><span aria-hidden="true">${brandLogo}</span></h1>`
       : `<img src="${escapeHtml(cfg.avatar)}" alt="${escapeHtml(cfg.avatarAlt || cfg.name)}" width="88" height="88" class="avatar">
             <h1 class="profile-title">${escapeHtml(cfg.name)}</h1>`,
-    BRAND_SIGNATURE: name === 'pro' ? `<div class="brand-signature" role="img" aria-label="youkyi"><span aria-hidden="true">${brandWordmark}</span></div>` : '',
-    BACK_ICON: backIcon,
+    BRAND_SIGNATURE: name === 'pro' ? `<div class="brand-signature" role="img" aria-label="youkyi"><span aria-hidden="true">${brandLogo}</span></div>` : '',
     BIO: escapeHtml(cfg.bio || ''),
     FOOTER: escapeHtml(cfg.footer || ''),
     NAV_LABEL: escapeHtml(`Liens ${cfg.name}`),

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{LANG}}" class="dark">
+<html lang="{{LANG}}" data-theme="sombre">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 · {{TITLE}}</title>
     <meta name="theme-color" content="{{THEME_COLOR}}">
-    <link rel="icon" href="/assets/vendor/youkyi-brand/assets/logo/favicon-32.png" type="image/png">
+    <link rel="icon" href="/assets/vendor/youkyi-brand/logo/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/vendor/youkyi-brand/logo/favicon-32.png" type="image/png" sizes="32x32">
     <!-- Styles servis depuis la feuille compilée (.error-*), pas d'inline : CSP stricte conservée. -->
     <link rel="stylesheet" href="/assets/tailwind.css">
 </head>
@@ -17,7 +18,7 @@
         <p class="error-text" id="e-text">Cette ressource a quitté le rack, ou n'a jamais été montée. Un paquet s'est sûrement perdu quelque part entre deux switchs.</p>
         <pre class="error-term"><span class="err-prompt">youkyi@dc1:~$</span> locate <span class="err-path" id="e-path">cette-page</span>
 <span class="err-out" id="e-out">→ ERR_RACK_NOT_FOUND · code 0x1A4 · 0 résultat</span></pre>
-        <a href="{{OG_URL}}" class="error-btn"><span aria-hidden="true">{{BACK_ICON}}</span><span id="e-btn">Retour à la baie principale</span></a>
+        <a href="{{OG_URL}}" class="error-btn"><span id="e-btn">Retour à la baie principale</span></a>
         <p class="error-egg">// <span id="e-egg">encore là, curieux ? écris-moi :</span> <a href="mailto:easter-egg@youkyi.net">easter-egg@youkyi.net</a></p>
     </main>
 
@@ -37,8 +38,8 @@
                 };
                 for (var id in en) { var el = document.getElementById(id); if (el) el.textContent = en[id]; }
             }
-            console.log("%c404 · ERR_RACK_NOT_FOUND", "color:#f2f0ec; font-weight:bold; font-size:16px;");
-            console.log("%c" + (fr ? "Perdu dans les baies ? Un easter egg t'attend : " : "Lost in the racks? An easter egg awaits: ") + "easter-egg@youkyi.net", "color:#ff8f5c; font-size:13px;");
+            console.log("%c404 · ERR_RACK_NOT_FOUND", "color:#EDEAE4; font-weight:bold; font-size:16px;");
+            console.log("%c" + (fr ? "Perdu dans les baies ? Un easter egg t'attend : " : "Lost in the racks? An easter egg awaits: ") + "easter-egg@youkyi.net", "color:#7F92FF; font-size:13px;");
         })();
     </script>
 </body>

@@ -19,8 +19,7 @@ src/templates/
   error.html            Page 404 (classes .error-*, pas d'inline -> CSP stricte)
 src/input.css           Adaptations des composants officiels : .profile-*, .link-card(-featured),
                         .link-icon, .avatar, .scene-* (fond), .error-*
-postcss.config.cjs       Regroupe le kit CSS et conserve les URL locales de ses fontes
-tailwind.config.js      Content -> apps/ + templates + data
+postcss.config.cjs       postcss-import (tokens) -> URL locales des fontes -> Tailwind v4 (minifié)
 build/generate.mjs      Générateur (ESM, zéro dépendance), importe SCENE_DEFAULTS
 assets/                 Avatars versionnés + poster-<variant>.webp (optionnels) + vendor/ (Three.js
                         auto-hébergé + moteur du fond : datacenter.js, dc-layout.mjs, dc-racks.js, dc-textures.js, dc-panel.js)
@@ -34,7 +33,7 @@ vercel.json             cleanUrls + en-têtes de sécurité (partagés)
 
 Pour chaque variante (`['link','pro']`) :
 1. Lit `config/<variant>.json`.
-2. Construit le HTML des liens via `data/networks.mjs` (couleurs via `.is-<network>`) et les pictogrammes du kit officiel. `featured:true` -> contact en verre avec titre blanc et enveloppe orange (`.link-card-featured`), sans flèche. Les autres liens ont le chevron d'origine « › », masqué aux lecteurs d'écran.
+2. Construit le HTML des liens via `data/networks.mjs` (couleurs via `.is-<network>`) et l'icône e-mail du kit officiel. `featured:true` -> contact en verre avec titre blanc et enveloppe bleue (`.link-card-featured`), sans flèche. Les autres liens ont le chevron d'origine « › », masqué aux lecteurs d'écran.
 3. Remplit `layout.html` et `error.html` (remplacement `{{CLE}}`). `{{DC_CONFIG}}` reçoit `cfg.dc || SCENE_DEFAULTS` (injecté en `window.DC_CONFIG`).
 4. Écrit `apps/<variant>/{index.html,404.html}` et copie l'avatar + `assets/vendor/` (Three.js + moteur) + `assets/tailwind.css` dans `apps/<variant>/assets/`.
 
@@ -55,17 +54,17 @@ Pour chaque variante (`['link','pro']`) :
 
 ## Identité et liens
 
-- `src/input.css` importe `assets/vendor/youkyi-brand/styles.css` (design system officiel 2.0.2, dépôt youkyi-brand v2.1.1) avant les styles locaux. PostCSS regroupe le tout en une feuille minifiée et réécrit les URL des fontes, avec les dépendances déjà fournies par Tailwind. Garder les fichiers du kit intacts ; les adaptations vivent dans `src/input.css`.
-- **Choix explicite d'Alexandre** : conserver le glassmorphism et ajouter seulement des touches orange. Les surfaces mates et le gros bouton orange ont été rejetés. Cette préférence prime sur les composants mats du kit officiel.
-- **Carte standard** : lien `.link-card`, icône en verre avec couleur de réseau, libellé et chevron d'origine « › » de 20 px. Fond à 28 % d'opacité, flou de 14 px et reflets légers. Filet et chevron orange au survol.
-- **Contact principal** : lien `.link-card-featured`, mêmes marges et verre que les autres cartes, petite enveloppe orange dans le même cadre d'icône, titre blanc et adresse en dessous, sans flèche. Focus orange de 2 px décalé de 2 px ; aucun aplat orange. Le libellé public est « Écrivez-moi ».
-- **Identité** : lockup B scellé sur `link`, portrait et signature officielle sur `pro`, favicon et aperçu de partage officiels. Alexandre a demandé de restaurer la police système d'origine de `link` (pile sans-serif par défaut de Tailwind). IBM Plex Mono reste uniquement dans le diagnostic 404. Le logo vectorisé reste intact.
-- La scène 3D animée conserve ses deux rendus. Une paire de rampes sur quatre porte l'accent orange, reflets compris, avec un éclairage latéral légèrement chaud. Garder le cycle raccordé aux deux sections du tunnel. Les voyants conservent leurs couleurs techniques.
+- **Identité 4** (youkyi-brand, design system 4.2.0) : `src/input.css` importe `assets/vendor/youkyi-brand/tokens.css` et déclare Inter et IBM Plex Mono. N'employer que les tokens `yk-…` nommés par usage (`yk-text`, `yk-action`, `yk-space-…`). Un seul accent, le bleu `yk-action` (`#7F92FF` en sombre) : aucun orange, aucun motif de l'ancienne identité. Garder les fichiers du kit intacts ; leur provenance est dans `assets/vendor/youkyi-brand/README.md`.
+- **Exceptions décidées par Alexandre**, hors de la charte : le fond 3D animé et les cartes de liens en verre (flou, reflets). Le reste suit la charte.
+- **Carte standard** : lien `.link-card`, icône en verre avec couleur de réseau, libellé et chevron d'origine « › » de 20 px. Fond à 28 % d'opacité, flou de 14 px et reflets légers. Filet et chevron bleus au survol.
+- **Contact principal** : lien `.link-card-featured`, mêmes marges et verre que les autres cartes, petite enveloppe bleue dans le même cadre d'icône, titre blanc et adresse en dessous, sans flèche. Focus `yk-focus` de 2 px décalé de 2 px sur tous les liens. Le libellé public est « Écrivez-moi ».
+- **Logo** : version Y bleu clair et nom blanc (`logo-y-bleu-sombre.svg`) en tête de `link` et en signature de `pro` (98 px de large au minimum : nom de 20 px), portrait sur `pro`, favicon et avatar sombre officiels. Inter partout, IBM Plex Mono seulement dans le diagnostic 404. Ne jamais retoucher un tracé du logo.
+- La scène 3D animée conserve ses deux rendus. Une paire de rampes sur quatre porte le bleu de la marque (`#2440D8`), reflets compris, avec un éclairage latéral froid. Après tout changement de couleur de la scène, regénérer les quatre posters (`DC.capturePoster(false)` à 1280 × 720, DPR 2). Garder le cycle raccordé aux deux sections du tunnel. Les voyants conservent leurs couleurs techniques.
 - `npm test` reconstruit les pages et vérifie leurs destinations, les attributs des liens, le contact unique, les SVG officiels et la présence des assets locaux, en plus des contrôles de scène.
 
 ## Build
 
-`apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind scanne `apps/**/*.html` (générés AVANT la compilation), donc l'ordre du build importe.
+`apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind v4 scanne `apps/**/*.html` via `@source` dans `src/input.css` (apps/ est gitignoré, donc invisible à la détection automatique) ; ces pages sont générées AVANT la compilation, donc l'ordre du build importe. Garder `postcss-import` : Tailwind v4 n'inline pas les `@import url(...)`.
 
 ```bash
 npm install
@@ -88,7 +87,7 @@ Deux projets, **Root Directory = racine**, **Build Command = `npm run build`**. 
 
 - Toujours en **français**, orthographe et accents corrects.
 - Jamais de tiret cadratin (em-dash U+2014) : virgules, deux-points, parenthèses ou phrases séparées.
-- **Thème sombre unique** : `<html class="dark">` forcé, plus de bascule ni de détection clair/sombre.
+- **Thème sombre unique** : `<html data-theme="sombre">` forcé (tokens sombres de l'identité 4), plus de bascule ni de détection clair/sombre.
 - Pas d'analytics pour l'instant : les scripts Vercel (Speed Insights / Web Analytics) ont été retirés. Analytics maison plus tard.
 
 ## Git

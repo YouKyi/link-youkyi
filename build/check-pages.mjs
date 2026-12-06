@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const logo = read('assets/vendor/youkyi-brand/assets/logo/lockup-b-horizontal.svg');
-const wordmark = read('assets/vendor/youkyi-brand/assets/logo/wordmark.svg');
+const logo = read('assets/vendor/youkyi-brand/logo/logo-y-bleu-sombre.svg');
 for (const variant of ['link', 'pro']) {
   const cfg = JSON.parse(read(`config/${variant}.json`));
   const page = read(`apps/${variant}/index.html`);
@@ -21,9 +20,9 @@ for (const variant of ['link', 'pro']) {
     if (/^https?:/i.test(link.url)) assert.match(links[i][2], /rel="[^"]*noopener/, 'Protection des liens externes');
   });
   assert(!page.includes('{{'), 'Tous les placeholders sont remplis');
-  if (variant === 'link') assert(page.includes(logo), 'Lockup officiel intact');
-  else {
-    assert(page.includes(wordmark), 'Signature officielle intacte');
+  assert(page.includes(logo), 'Logo officiel intact');
+  assert(!/#ff6a2e|#ff8f5c|255,\s*106,\s*46/i.test(page + css), "Aucun orange de l'ancienne identité");
+  if (variant === 'pro') {
     assert(page.includes(`src="${cfg.avatar}"`), 'Portrait professionnel conservé');
   }
   for (const file of ['index.html', '404.html']) {
