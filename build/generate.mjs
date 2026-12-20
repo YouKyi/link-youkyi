@@ -4,7 +4,7 @@
 // et écrit `apps/<variant>/{index.html, 404.html}` + copie les assets
 // (avatar local + tailwind.css compilé) dans `apps/<variant>/assets/`.
 //
-// Zéro dépendance : pur Node (ESM). Exécuté depuis la racine du dépôt.
+// Node (ESM) et ressources de @youkyi/ui. Exécuté depuis la racine du dépôt.
 //   node build/generate.mjs             -> génère le HTML + copie les avatars (+ le CSS s'il existe)
 //   node build/generate.mjs --copy-css  -> copie uniquement les assets (CSS + avatars) dans les apps
 
@@ -19,13 +19,10 @@ const copyCssOnly = process.argv.includes('--copy-css');
 
 const layoutTpl = readFileSync(join(root, 'src/templates/layout.html'), 'utf8');
 const errorTpl = readFileSync(join(root, 'src/templates/error.html'), 'utf8');
-const brandDir = join(root, 'assets/vendor/youkyi-brand');
-// Logo complet pour fond sombre (Y bleu clair, nom blanc), sur les deux pages.
-const brandLogo = readFileSync(join(brandDir, 'logo/logo-y-bleu-sombre.svg'), 'utf8');
-// L'icône du kit a une encre fixe : la charte demande de reprendre ses tracés en currentColor.
-const mailIcon = readFileSync(join(brandDir, 'icones/e-mail.svg'), 'utf8')
-  .replace('stroke="#1A1816"', 'stroke="currentColor"')
-  .replace(/<title>[^<]*<\/title>/, '');
+const ui = path => new URL(import.meta.resolve(`@youkyi/ui/${path}`));
+const brandLogo = readFileSync(ui('assets/logo/logo-y-bleu-sombre.svg'), 'utf8');
+const mail = ui('design-system/televersement/Icones/e-mail.svg');
+const mailIcon = readFileSync(mail, 'utf8').replace(/<title>[^<]*<\/title>/, '');
 
 const escapeHtml = (s) =>
   String(s)
@@ -145,7 +142,19 @@ function copyAssets(cfg, assetsDir, name) {
   if (existsSync(css)) copyFileSync(css, join(assetsDir, 'tailwind.css'));
   // Three.js auto-hébergé + moteur du fond (assets/vendor -> apps/<v>/assets/vendor)
   const vendorSrc = join(root, 'assets', 'vendor');
-  if (existsSync(vendorSrc)) cpSync(vendorSrc, join(assetsDir, 'vendor'), { recursive: true });
+  cpSync(vendorSrc, join(assetsDir, 'vendor'), { recursive: true });
+
+  // Conserver les URL publiques, y compris les anciens noms des licences.
+  const brand = join(assetsDir, 'vendor/youkyi-brand');
+  cpSync(ui('tokens/tokens.css'), join(brand, 'tokens.css'));
+  cpSync(mail, join(brand, 'icones/e-mail.svg'));
+  for (const file of ['logo-y-bleu-sombre.svg', 'logo-blanc.svg', 'favicon.svg', 'favicon-32.png', 'avatar-sombre-800.png']) {
+    cpSync(ui(`assets/logo/${file}`), join(brand, 'logo', file));
+  }
+  const fonts = join(brand, 'fonts');
+  cpSync(ui('ds/fonts'), fonts, { recursive: true });
+  copyFileSync(join(fonts, 'Inter-LICENSE.txt'), join(fonts, 'OFL-Inter.txt'));
+  copyFileSync(join(fonts, 'IBMPlexMono-OFL.txt'), join(fonts, 'OFL-IBMPlexMono.txt'));
 }
 
 function loadConfig(name) {

@@ -2,7 +2,7 @@
 // fill="currentColor" pour hériter de la couleur de l'icône).
 //
 // Les logos héritent de `.link-icon` ; leur couleur éventuelle vit dans `.is-<network> svg`.
-// Le pictogramme d'interface Mail est fourni par youkyi-brand au build.
+// Le pictogramme d'interface Mail est fourni par @youkyi/ui au build.
 
 const svg = (path) =>
   `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${path}</svg>`;

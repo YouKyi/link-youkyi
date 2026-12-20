@@ -1,4 +1,4 @@
-@import '../assets/vendor/youkyi-brand/tokens.css';
+@import '@youkyi/ui/tokens/tokens.css';
 
 @import 'tailwindcss';
 /* apps/ est gitignoré : la détection automatique de Tailwind v4 l'ignorerait. */
@@ -6,13 +6,15 @@
 @source '../src/templates/**/*.html';
 @source '../data/**/*.mjs';
 
-/* Identité 4 : tokens yk-…, Inter et IBM Plex Mono, un seul accent bleu (yk-action).
+/* Tokens yk-…, Inter et IBM Plex Mono, un seul accent bleu (yk-action).
    Exceptions décidées par Alexandre : le fond 3D animé et les cartes de liens en verre. */
-@font-face { font-family: Inter; font-weight: 400; font-style: normal; font-display: swap; src: url('../assets/vendor/youkyi-brand/fonts/inter-400.woff2') format('woff2'); }
-@font-face { font-family: Inter; font-weight: 500; font-style: normal; font-display: swap; src: url('../assets/vendor/youkyi-brand/fonts/inter-500.woff2') format('woff2'); }
-@font-face { font-family: Inter; font-weight: 600; font-style: normal; font-display: swap; src: url('../assets/vendor/youkyi-brand/fonts/inter-600.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('../assets/vendor/youkyi-brand/fonts/ibm-plex-mono-400.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url('../assets/vendor/youkyi-brand/fonts/ibm-plex-mono-500.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/inter-500.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: Geist; font-weight: 600; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/geist-600.woff2') format('woff2'); }
+@font-face { font-family: Geist; font-weight: 700; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/geist-700.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/ibm-plex-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url('/assets/vendor/youkyi-brand/fonts/ibm-plex-mono-500.woff2') format('woff2'); }
 
 :where(a, button):focus-visible { outline: 2px solid var(--yk-focus); outline-offset: 2px; }
 

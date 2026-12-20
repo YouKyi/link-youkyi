@@ -15,24 +15,24 @@ Deux variantes, une source unique, **thème sombre uniquement** :
 config/<variant>.json   Contenu d'une variante (nom, bio, avatar, liste de liens, og)
 data/networks.mjs       Map réseau -> { label, svg } (SVG inline)
 src/templates/          layout.html (page) + error.html (404), avec {{placeholders}}
-src/input.css           Mise en page : cartes glassmorph, accents orange, scène, avatar, 404
-tailwind.config.js      Content -> apps/ + templates + data
-build/generate.mjs      Générateur (ESM, zéro dépendance)
+src/input.css           Mise en page : cartes en verre, accents bleus, scène, avatar, 404
+postcss.config.cjs      Import des tokens puis compilation Tailwind v4
+build/generate.mjs      Générateur (ESM, ressources de @youkyi/ui)
 assets/                 Avatars (logo-youkyi.png, alexandre.jpg) + poster-<variant>.webp (optionnels)
-                        + vendor/ (Three.js, moteur du fond et youkyi-brand)
+                        + vendor/ (Three.js, moteur du fond et notice de marque)
 apps/                   SORTIE GÉNÉRÉE (gitignorée) : apps/link, apps/pro
 vercel.json             cleanUrls + en-têtes de sécurité (CSP, HSTS…) partagés
 ```
 
-`apps/` et `assets/tailwind.css` sont **générés** (gitignorés), reconstruits par `npm run build` en local et sur Vercel. `assets/vendor/` (Three.js + moteur) est **versionné** et copié dans chaque variante au build.
+`apps/` et `assets/tailwind.css` sont **générés** (gitignorés), reconstruits par `npm run build` en local et dans GitLab CI. `assets/vendor/` (Three.js + moteur) est **versionné** et copié dans chaque variante au build.
 
 ## Identité officielle
 
-Les deux pages et la 404 reprennent les ressources de `youkyi-brand` (dépôt v2.1.1, design system 2.0.2), copiées dans `assets/vendor/youkyi-brand/`. **Alexandre a explicitement demandé de conserver le glassmorphism** : cartes transparentes, flou d'arrière-plan et reflets, avec l'orange en petites touches sur le contact et le focus. Aucun aplat orange ne remplace le verre. À sa demande, l'interface retrouve la police système d'origine de `link` (pile sans-serif par défaut de Tailwind). IBM Plex Mono est réservé au diagnostic de la 404.
+Les pages et leurs 404 utilisent les tokens et les sept polices WOFF2 de `@youkyi/ui@6.2.0`. Inter reste la police de lecture et IBM Plex Mono celle du diagnostic 404. Geist est disponible sans téléchargement tant qu'aucun texte ne l'utilise.
 
-Le lockup B officiel remplace l'ancien logo de la page publique ; la page professionnelle garde le portrait avec une signature youkyi en pied. Les SVG scellés sont repris sans modifier leurs tracés. Les logos sociaux conservent leurs couleurs ; les pictogrammes d'interface viennent du kit Lucide. Une paire de rampes sur quatre est orange dans la scène 3D, avec un léger éclairage latéral chaud. Les voyants des équipements conservent leurs couleurs et leur animation.
+Le build conserve les URL sous `/assets/vendor/youkyi-brand/`. Le logo au Y bleu et au nom blanc apparaît en tête de la page publique et en signature sous le portrait professionnel. Le SVG entièrement blanc est également disponible dans `logo/logo-blanc.svg`.
 
-La carte « Écrivez-moi » reprend les marges, le verre et le cadre d'icône des autres liens : titre blanc, adresse en dessous et petite enveloppe orange, sans flèche. Les autres liens retrouvent le chevron d'origine « › », gris au repos et orange au survol. Les cartes ont un fond à 28 % d'opacité et un flou de 14 px.
+Les cartes gardent leur fond à 28 % d'opacité et leur flou de 14 px. Le bleu souligne le contact, le focus et le chevron au survol. Une paire de rampes sur quatre reprend le bleu de la marque dans la scène 3D.
 
 ## Le fond Datacenter 3D
 
@@ -53,7 +53,7 @@ Three.js r160 et ses addons sont **auto-hébergés** : aucun modèle, texture ou
 
 ### Optimisations de performance
 
-Les sommets partagés des baies sont conservés, les buffers de profondeur sont réservés à la scène 3D et les implantations/couleurs des LED sont réutilisées. Les détails, textures, reflets, MSAA et résolution sont conservés. Le kit de marque est regroupé avec les styles locaux par PostCSS, sans modifier ses fichiers ni ajouter de dépendance. Le bon poster est préchargé avant le CSS ; les modules 3D ne sont téléchargés que si les mouvements sont autorisés.
+Les sommets partagés des baies sont conservés, les buffers de profondeur sont réservés à la scène 3D et les implantations/couleurs des LED sont réutilisées. Les détails, textures, reflets, MSAA et résolution sont conservés. Le kit de marque est regroupé avec les styles locaux par PostCSS, sans modifier les fichiers du paquet. Le bon poster est préchargé avant le CSS ; les modules 3D ne sont téléchargés que si les mouvements sont autorisés.
 
 Mesures locales du 8 septembre 2026, rendu `hardware` :
 
@@ -138,8 +138,10 @@ Le HTML étant statique, le lien est lisible sans exécuter de JavaScript, ce qu
 
 ## Build & développement local
 
+Le build utilise le registre npm privé du projet GitLab 72. Fournir `CI_JOB_TOKEN` via l’environnement avec un droit de lecture sur le paquet et un accès réseau à `gitlab.int.youkyi.net`. Le fichier `.npmrc` ne contient que la référence à la variable. Le projet 72 autorise le jeton des jobs de Links avec le seul droit `READ_PACKAGES`. Après compilation, les deux dossiers statiques sont autonomes.
+
 ```bash
-npm install        # une fois
+npm ci             # dépendances verrouillées
 npm test           # scène, build complet, destinations des liens, logos et assets locaux
 npm run build      # génère apps/link et apps/pro (HTML + CSS + avatars + vendor)
 npm run watch      # surveille src/input.css pendant l'édition du CSS
@@ -150,12 +152,18 @@ Aperçu d'une variante : `npx serve apps/link` (ou `apps/pro`). Le fond 3D néce
 
 ## Déploiement Vercel (2 projets, même dépôt)
 
-Deux projets Vercel important ce dépôt, tous deux avec **Root Directory = racine** et **Build Command = `npm run build`** (fourni par `vercel.json`). Seul l'**Output Directory** diffère (réglé par projet dans le dashboard) :
+GitLab CI exécute `npm ci` et `npm test` en MR et sur la branche par défaut. Le test reconstruit les deux variantes. Ensuite, `node build/prepare-vercel.mjs` utilise la CLI Vercel épinglée dans `.gitlab-ci.yml` pour empaqueter chaque dossier comme site statique. Le script compare les fichiers, vérifie les en-têtes et contrôle le routage de la 404. La préparation ne nécessite aucun accès à Vercel.
 
-| Projet Vercel | Output Directory | Domaines |
-|---|---|---|
-| `youkyi-link` | `apps/link` | `youkyi.fr`, `link.youkyi.fr` |
-| `youkyi-pro`  | `apps/pro`  | `pro.youkyi.fr` |
+Seul un push sur la branche par défaut protégée déclenche les deux publications. Chaque job démarre sans checkout, récupère les artefacts du build et exécute `vercel deploy --prebuilt --prod --yes` pour sa variante. Les artefacts expirent après un jour. Une publication peut être relancée indépendamment de l’autre pendant ce délai.
+
+| Environnement GitLab | Projet Vercel | Source | Domaines |
+|---|---|---|---|
+| `production/link` | `link-youkyi` | `apps/link` | `youkyi.fr`, `www.youkyi.fr`, `link.youkyi.fr` |
+| `production/pro` | `link-youkyi-pro` | `apps/pro` | `pro.youkyi.fr` |
+
+Définir `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` et `VERCEL_TOKEN` comme variables protégées pour chaque environnement exact. Chaque jeton est masqué, caché et limité au projet Vercel correspondant. Renouveler les jetons avant leur expiration. Ne jamais utiliser de portée générique ni de jeton d’administration pour ces jobs.
+
+`vercel.json` désactive les déploiements Git automatiques. Le dossier `public` désigne la copie isolée de la variante dans le répertoire de préparation. Vercel reçoit le site précompilé sans avoir besoin du registre npm interne.
 
 `vercel.json` (partagé) fournit `cleanUrls` et les en-têtes de sécurité (CSP, HSTS, X-Frame-Options). La CSP autorise les modules/importmap en `'self'` ; Three.js n'utilise pas `eval`, donc pas besoin de `'unsafe-eval'`.
 
