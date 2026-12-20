@@ -1,7 +1,8 @@
 # Scans de sécurité du catalog interne, exigés par la politique Plumber du groupe.
-# Le site est construit et déployé par Vercel : aucun job de build ni de déploiement ici.
 stages:
   - scan
+  - build
+  - deploy
 
 include:
   - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/gitleaks-scan@v5.2.3
@@ -9,3 +10,52 @@ include:
   - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-vuln@v5.2.3
   - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-secret@v5.2.3
   - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-license@v5.2.3
+
+.links:
+  image: node:24-bookworm-slim
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    VERCEL_TELEMETRY_DISABLED: "1"
+  before_script:
+    - env -u VERCEL_TOKEN npm install --global --ignore-scripts --no-audit --no-fund vercel@69.6.0
+
+build:links:
+  extends: .links
+  stage: build
+  dependencies: []
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - test -z "${VERCEL_TOKEN:-}${VERCEL_PROJECT_ID:-}${VERCEL_ORG_ID:-}"
+    - npm ci --no-audit --no-fund
+    - npm test
+    - node build/prepare-vercel.mjs
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - .vercel/ci/*/.vercel/output/static/
+      - .vercel/ci/*/.vercel/output/config.json
+      - .vercel/ci/*/.vercel/output/builds.json
+
+deploy:links:
+  extends: .links
+  stage: deploy
+  variables:
+    GIT_STRATEGY: empty
+  dependencies: [build:links]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+  parallel:
+    matrix:
+      - VARIANT: [link, pro]
+  resource_group: production/$VARIANT
+  environment:
+    name: production/$VARIANT
+    deployment_tier: production
+  script:
+    - test -n "$VERCEL_TOKEN"
+    - test -n "$VERCEL_ORG_ID"
+    - test -n "$VERCEL_PROJECT_ID"
+    - cd ".vercel/ci/$VARIANT"
+    - vercel deploy --prebuilt --prod --yes

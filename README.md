@@ -24,7 +24,7 @@ apps/                   SORTIE GÉNÉRÉE (gitignorée) : apps/link, apps/pro
 vercel.json             cleanUrls + en-têtes de sécurité (CSP, HSTS…) partagés
 ```
 
-`apps/` et `assets/tailwind.css` sont **générés** (gitignorés), reconstruits par `npm run build` en local et sur Vercel. `assets/vendor/` (Three.js + moteur) est **versionné** et copié dans chaque variante au build.
+`apps/` et `assets/tailwind.css` sont **générés** (gitignorés), reconstruits par `npm run build` en local et dans GitLab CI. `assets/vendor/` (Three.js + moteur) est **versionné** et copié dans chaque variante au build.
 
 ## Identité officielle
 
@@ -138,7 +138,7 @@ Le HTML étant statique, le lien est lisible sans exécuter de JavaScript, ce qu
 
 ## Build & développement local
 
-Le build utilise le registre npm privé du projet GitLab 72. Fournir `CI_JOB_TOKEN` via l’environnement avec un droit de lecture sur le paquet et un accès réseau à `gitlab.int.youkyi.net`. Le fichier `.npmrc` ne contient que la référence à la variable. Ces prérequis concernent aussi les deux projets Vercel. Après compilation, les deux dossiers statiques sont autonomes.
+Le build utilise le registre npm privé du projet GitLab 72. Fournir `CI_JOB_TOKEN` via l’environnement avec un droit de lecture sur le paquet et un accès réseau à `gitlab.int.youkyi.net`. Le fichier `.npmrc` ne contient que la référence à la variable. Le projet 72 autorise le jeton des jobs de Links avec le seul droit `READ_PACKAGES`. Après compilation, les deux dossiers statiques sont autonomes.
 
 ```bash
 npm ci             # dépendances verrouillées
@@ -152,12 +152,18 @@ Aperçu d'une variante : `npx serve apps/link` (ou `apps/pro`). Le fond 3D néce
 
 ## Déploiement Vercel (2 projets, même dépôt)
 
-Deux projets Vercel important ce dépôt, tous deux avec **Root Directory = racine** et **Build Command = `npm run build`** (fourni par `vercel.json`). Seul l'**Output Directory** diffère (réglé par projet dans le dashboard) :
+GitLab CI exécute `npm ci` et `npm test` en MR et sur la branche par défaut. Le test reconstruit les deux variantes. Ensuite, `node build/prepare-vercel.mjs` utilise la CLI Vercel épinglée dans `.gitlab-ci.yml` pour empaqueter chaque dossier comme site statique. Le script compare les fichiers, vérifie les en-têtes et contrôle le routage de la 404. La préparation ne nécessite aucun accès à Vercel.
 
-| Projet Vercel | Output Directory | Domaines |
-|---|---|---|
-| `youkyi-link` | `apps/link` | `youkyi.fr`, `link.youkyi.fr` |
-| `youkyi-pro`  | `apps/pro`  | `pro.youkyi.fr` |
+Seul un push sur la branche par défaut protégée déclenche les deux publications. Chaque job démarre sans checkout, récupère les artefacts du build et exécute `vercel deploy --prebuilt --prod --yes` pour sa variante. Les artefacts expirent après un jour. Une publication peut être relancée indépendamment de l’autre pendant ce délai.
+
+| Environnement GitLab | Projet Vercel | Source | Domaines |
+|---|---|---|---|
+| `production/link` | `link-youkyi` | `apps/link` | `youkyi.fr`, `www.youkyi.fr`, `link.youkyi.fr` |
+| `production/pro` | `link-youkyi-pro` | `apps/pro` | `pro.youkyi.fr` |
+
+Définir `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` et `VERCEL_TOKEN` comme variables protégées pour chaque environnement exact. Chaque jeton est masqué, caché et limité au projet Vercel correspondant. Renouveler les jetons avant leur expiration. Ne jamais utiliser de portée générique ni de jeton d’administration pour ces jobs.
+
+`vercel.json` désactive les déploiements Git automatiques. Le dossier `public` désigne la copie isolée de la variante dans le répertoire de préparation. Vercel reçoit le site précompilé sans avoir besoin du registre npm interne.
 
 `vercel.json` (partagé) fournit `cleanUrls` et les en-têtes de sécurité (CSP, HSTS, X-Frame-Options). La CSP autorise les modules/importmap en `'self'` ; Three.js n'utilise pas `eval`, donc pas besoin de `'unsafe-eval'`.
 

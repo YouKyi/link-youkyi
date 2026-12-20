@@ -66,7 +66,7 @@ Pour chaque variante (`['link','pro']`) :
 
 `apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind v4 scanne `apps/**/*.html` via `@source` dans `src/input.css` (apps/ est gitignoré, donc invisible à la détection automatique) ; ces pages sont générées AVANT la compilation, donc l'ordre du build importe. PostCSS résout les tokens avant Tailwind. Garder les URL absolues des polices.
 
-Utiliser `@youkyi/ui@6.2.0` verrouillé avec son SHA-512. Le registre GitLab du projet 72 doit être joignable et `CI_JOB_TOKEN` fourni par l’environnement avec accès en lecture, y compris pour les builds Vercel. Ne stocker aucun jeton dans le dépôt. Aucun sous-module, aucune génération du kit par npx.
+Utiliser `@youkyi/ui@6.2.0` verrouillé avec son SHA-512. Le registre GitLab du projet 72 doit être joignable et `CI_JOB_TOKEN` fourni par l’environnement avec le seul droit `READ_PACKAGES` pour les jobs de Links. Ne stocker aucun jeton dans le dépôt. Aucun sous-module, aucune génération du kit par npx.
 
 ```bash
 npm ci
@@ -75,15 +75,12 @@ npm run watch      # surveille src/input.css
 npm run dev        # build + sert apps/link
 ```
 
-Sur Vercel, la build se relance à chaque push (`vercel.json`).
+## Déploiement Vercel
 
-## Déploiement Vercel (2 projets, même dépôt)
-
-Deux projets, **Root Directory = racine**, **Build Command = `npm run build`**. Seul l'**Output Directory** diffère (dashboard) :
-- `youkyi-link` -> `apps/link` -> `youkyi.fr`, `link.youkyi.fr`
-- `youkyi-pro`  -> `apps/pro`  -> `pro.youkyi.fr`
-
-`vercel.json` partagé (pas de `outputDirectory` dedans). CSP stricte conservée (`img-src 'self' data:`, `script-src 'self' 'unsafe-inline'`).
+- GitLab CI construit et teste les deux variantes en MR et sur la branche par défaut. Garder les cinq scans du catalogue.
+- `build/prepare-vercel.mjs` prépare les sorties statiques avec `vercel build --prod` sans accès aux secrets Vercel. Conserver les contrôles des fichiers, des en-têtes et des 404. Le dossier `public` de `vercel.json` est propre à chaque préparation.
+- Seul un push sur la branche par défaut protégée publie les artefacts via `vercel deploy --prebuilt --prod`. Conserver les déploiements Git natifs désactivés et les jobs de publication sans checkout.
+- Isoler les variables protégées `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` et `VERCEL_TOKEN` par environnement exact. `production/link` cible `link-youkyi`, `production/pro` cible `link-youkyi-pro`. Chaque jeton reste masqué, caché et limité à son projet.
 
 ## Conventions
 

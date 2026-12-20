@@ -4,7 +4,7 @@ tools/
 .DS_Store
 *.log
 
-# Sorties générées par le build (régénérées par `npm run build` et sur Vercel)
+# Sorties générées par le build (régénérées par `npm run build` et dans GitLab CI)
 apps/
 assets/tailwind.css
 .superpowers/
