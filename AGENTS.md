@@ -66,7 +66,7 @@ Pour chaque variante (`['link','pro']`) :
 
 `apps/**` et `assets/tailwind.css` sont **compilés**. Tailwind v4 scanne `apps/**/*.html` via `@source` dans `src/input.css` (apps/ est gitignoré, donc invisible à la détection automatique) ; ces pages sont générées AVANT la compilation, donc l'ordre du build importe. PostCSS résout les tokens avant Tailwind. Garder les URL absolues des polices.
 
-Utiliser `@youkyi/ui@6.2.0` verrouillé avec son SHA-512. Le registre GitLab du projet 72 doit être joignable et `CI_JOB_TOKEN` fourni par l’environnement avec le seul droit `READ_PACKAGES` pour les jobs de Links. Ne stocker aucun jeton dans le dépôt. Aucun sous-module, aucune génération du kit par npx.
+Utiliser `@youkyi/ui@6.9.0` verrouillé avec son SHA-512. Le registre GitLab du projet 72 doit être joignable et `CI_JOB_TOKEN` fourni par l’environnement avec le seul droit `READ_PACKAGES` pour les jobs de Links. Ne stocker aucun jeton dans le dépôt. Aucun sous-module, aucune génération du kit par npx.
 
 ```bash
 npm ci

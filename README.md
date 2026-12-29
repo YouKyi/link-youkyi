@@ -28,7 +28,7 @@ vercel.json             cleanUrls + en-têtes de sécurité (CSP, HSTS…) parta
 
 ## Identité officielle
 
-Les pages et leurs 404 utilisent les tokens et les sept polices WOFF2 de `@youkyi/ui@6.2.0`. Inter reste la police de lecture et IBM Plex Mono celle du diagnostic 404. Geist est disponible sans téléchargement tant qu'aucun texte ne l'utilise.
+Les pages et leurs 404 utilisent les tokens et les sept polices WOFF2 de `@youkyi/ui@6.9.0`. Inter reste la police de lecture et IBM Plex Mono celle du diagnostic 404. Geist est disponible sans téléchargement tant qu'aucun texte ne l'utilise.
 
 Le build conserve les URL sous `/assets/vendor/youkyi-brand/`. Le logo au Y bleu et au nom blanc apparaît en tête de la page publique et en signature sous le portrait professionnel. Le SVG entièrement blanc est également disponible dans `logo/logo-blanc.svg`.
 
